@@ -128,10 +128,11 @@ mod interface_tests {
     }
 
     #[test]
-    fn renders_main_window_and_flashing_dialog_in_both_languages() {
+    fn renders_main_window_and_flashing_dialog_in_bundled_languages() {
         for (language, expected) in [
             (UiLanguage::from_code("en"), ["Language / 语言", "Key mapping", "Install firmware", "Make sure that the keyboard is plugged in."]),
             (UiLanguage::from_code("zh-CN"), ["Language / 语言", "键位映射", "安装固件", "请确认键盘已连接。"]),
+            (UiLanguage::from_code("zh-TW"), ["Language / 語言", "按鍵對應", "安裝韌體", "請確認鍵盤已連接。"]),
         ] {
             let mut dom = VirtualDom::new_with_props(InterfacePreview, InterfacePreviewProps { language });
             let mutations = format!("{:?}", dom.rebuild_to_vec().edits);
@@ -377,7 +378,7 @@ pub fn MainWindow(
                                     models::Tab::KeyMatrix => {rsx!{}},
                                     models::Tab::Others => {
                                         rsx! {
-                                            div { class: "grid grid-cols-[max-content,max-content] gap-x-6 gap-y-3 items-center",
+                                            div { class: "grid grid-cols-[minmax(0,1fr),auto] gap-x-6 gap-y-3 items-center",
                                                 label { class: "text-lg", {language.text("other.fn_trigger")} }
                                                 SelectFnID {
                                                     general_setting: general_setting.clone(),

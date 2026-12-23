@@ -58,10 +58,13 @@ pub fn Keyboard(
                                             }
                                             _ => KeyLabel::new(),
                                         };
-                                        let key_default = match id_opt.flatten() {
+                                        let key_title = match id_opt.flatten() {
                                             Some(id) => language.key_face(id, &key_label.default).to_owned(),
                                             None => key_label.default.clone(),
                                         };
+                                        let key_default = id_opt.flatten()
+                                            .map(|id| language.keycap(id, &key_label.default))
+                                            .unwrap_or(&key_label.default).to_owned();
                                         let key_shifted = key_label.shifted.clone();
                                         if let Some(kid) = id_opt {
                                             let border_color = match kid {
@@ -130,9 +133,10 @@ pub fn Keyboard(
                                             };
                                             rsx! {
                                                 button {
-                                                    style: format!("width: {}px;", width_str),
+                                                    title: key_title,
+                                                    style: format!("width: {}px; overflow-wrap: anywhere;", width_str),
                                                     class: format!(
-                                                        "border {} px-2 py-1 h-10 text-xs flex flex-col items-center justify-center text-center break-words whitespace-normal text-[10px] leading-tight hover:bg-gray-600",
+                                                        "border {} px-1 py-1 h-10 text-xs flex flex-col items-center justify-center text-center break-words whitespace-normal text-[10px] leading-tight hover:bg-gray-600",
                                                         border_color,
                                                     ),
                                                     onclick: move |_| selected_address.set(add_opt),

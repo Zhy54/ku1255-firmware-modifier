@@ -26,6 +26,8 @@ struct Locale {
     keyboard_keys: BTreeMap<u16, String>,
     #[serde(default, deserialize_with = "hid_labels")]
     media_keys: BTreeMap<u16, String>,
+    #[serde(default, deserialize_with = "hid_labels")]
+    keycaps: BTreeMap<u16, String>,
     #[serde(default)]
     diagnostics: BTreeMap<String, String>,
     #[serde(default)]
@@ -59,6 +61,7 @@ impl Locale {
         }
         locale.messages.retain(|_, value| !value.trim().is_empty());
         locale.keyboard_keys.retain(|_, value| !value.trim().is_empty());
+        locale.keycaps.retain(|_, value| !value.trim().is_empty());
         locale.media_keys.retain(|_, value| !value.trim().is_empty());
         locale.diagnostics.retain(|_, value| !value.trim().is_empty());
         locale.diagnostic_prefixes.retain(|key, value| !key.is_empty() && !value.trim().is_empty());
@@ -69,6 +72,7 @@ impl Locale {
         self.name = user.name;
         self.messages.extend(user.messages);
         self.keyboard_keys.extend(user.keyboard_keys);
+        self.keycaps.extend(user.keycaps);
         self.media_keys.extend(user.media_keys);
         self.diagnostics.extend(user.diagnostics);
         self.diagnostic_prefixes.extend(user.diagnostic_prefixes);
@@ -225,10 +229,20 @@ impl<'a> LanguageSelection<'a> {
             .map(String::as_str).unwrap_or(original)
     }
 
+    pub fn keycap<'b>(self, id: u8, original: &'b str) -> &'b str where 'a: 'b {
+        if Self::use_layout_label(id, original) {
+            return original;
+        }
+        self.locale.keycaps.get(&u16::from(id)).map(String::as_str)
+            .unwrap_or_else(|| self.keyboard_label(id, original))
+    }
+
+    fn use_layout_label(id: u8, original: &str) -> bool {
+        original.is_empty() || !original.is_ascii() || matches!(id, 0x04..=0x27 | 0x2d..=0x38)
+    }
+
     pub fn key_face<'b>(self, id: u8, original: &'b str) -> &'b str where 'a: 'b {
-        if original.is_empty() || !original.is_ascii()
-            || matches!(id, 0x04..=0x27 | 0x2d..=0x38)
-        {
+        if Self::use_layout_label(id, original) {
             return original;
         }
         self.keyboard_label(id, original)
@@ -300,15 +314,30 @@ mod tests {
         use crate::models::GeneralSeitting;
 
         let bundled = GeneralSeitting::load_embedded().unwrap();
-        let zh = Locale::parse(include_str!("../locales/zh-CN.json")).unwrap();
-        let en = Locale::parse(include_str!("../locales/en.json")).unwrap();
-        assert_eq!(en.messages.keys().collect::<Vec<_>>(), zh.messages.keys().collect::<Vec<_>>());
-        assert_eq!(bundled.avail_media_key_usage_names.keys().copied().collect::<Vec<_>>(),
-                   zh.media_keys.keys().copied().collect::<Vec<_>>());
-        assert_eq!(bundled.avail_hid_usage_names.keys().map(|id| u16::from(*id)).collect::<Vec<_>>(),
-                   zh.keyboard_keys.keys().copied().collect::<Vec<_>>());
-        assert_eq!(zh.media_keys.len(), 449);
-        assert_eq!(zh.keyboard_keys.len(), 256);
+        for source in [include_str!("../locales/zh-CN.json"), include_str!("../locales/zh-TW.json")] {
+            let zh = Locale::parse(source).unwrap();
+            let en = Locale::parse(include_str!("../locales/en.json")).unwrap();
+            assert_eq!(en.messages.keys().collect::<Vec<_>>(), zh.messages.keys().collect::<Vec<_>>());
+            assert_eq!(bundled.avail_media_key_usage_names.keys().copied().collect::<Vec<_>>(),
+                       zh.media_keys.keys().copied().collect::<Vec<_>>());
+            assert_eq!(bundled.avail_hid_usage_names.keys().map(|id| u16::from(*id)).collect::<Vec<_>>(),
+                       zh.keyboard_keys.keys().copied().collect::<Vec<_>>());
+            assert_eq!(zh.media_keys.len(), 449);
+            assert_eq!(zh.keyboard_keys.len(), 256);
+            assert!(zh.keycaps.keys().all(|id| zh.keyboard_keys.contains_key(id)));
+        }
+    }
+
+    #[test]
+    fn short_keycaps_keep_full_option_names() {
+        let mut key = KeyLabel::new();
+        key.default = "PrtSc".into();
+        for (code, short) in [("zh-CN", "截屏"), ("zh-TW", "截圖")] {
+            let lang = UiLanguage::from_code(code);
+            assert_eq!(lang.keycap(0x46, "PrtSc"), short);
+            assert_eq!(lang.key_option(0x46, Some(&key), "").0, format!("{short}（Print Screen）"));
+            assert_eq!(lang.keycap(0x46, "かな"), "かな");
+        }
     }
 
     #[test]

@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(menu.groups[0].actions.len(), 8);
         assert_eq!(menu.groups[1].actions.len(), 6);
 
-        for language in [UiLanguage::from_code("zh-CN"), UiLanguage::from_code("en")] {
+        for language in [UiLanguage::from_code("zh-CN"), UiLanguage::from_code("zh-TW"), UiLanguage::from_code("en")] {
             menu.set_language(language);
             assert_eq!(ids(&menu), before);
             for group in &menu.groups {
