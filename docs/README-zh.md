@@ -1,4 +1,4 @@
-[English](../README.md) | [日本語](README-ja.md) | [简体中文](README-zh.md)
+[English](../README.md) | [日本語](README-ja.md) | [简体中文](README-zh.md) | [繁體中文](README-zh-TW.md)
 
 # KU-1255 固件修改器
 
@@ -86,22 +86,22 @@
 
 ## 界面总览
 
-下文保留 v0.11.4 界面中的英文名称，方便对照操作。`Language:` 用于选择键盘布局。
+下文按 v0.11.4 的英文界面标注控件名称。图中的 `Language:` 用于选择键盘布局。若侧栏顶部有 **Language / 语言**，可在此切换界面语言。切换语言不会改变键位映射，此时选择键盘布局请用 `Keyboard layout:`（键盘布局）。
 
 ![界面各区域示意图](interface-overview.png)
 
 1. **键盘选择（`Keyboard:`）**\
    在下拉菜单中选择你的键盘型号。美式布局请选择 `0B47190 (84 keys - ANSI)`。
 
-2. **键盘布局语言（`Language:`）**\
-   在下拉菜单中选择与键盘键帽相符的布局。常见的美式键盘请选择 `US / English`（美式英语）。
+2. **键盘布局（`Language:`）**\
+   选择与键帽标识相符的布局。常见的美式键盘请选择 `US / English`（美式英语）。
 
 3. **主层（`Main Layer`）**\
    在侧栏 `⌨ Key mapping`（键位映射）页面设置默认键位。点击要更改的按键，然后在弹出的下拉菜单中选择该键要触发的按键。
 
 4. **第二层（`2nd Layer`）**\
    设置按键与 **Mod** 键同时按下时的功能。
-   - 主层默认没有分配 Mod 键，因此默认无法通过 Mod 键触发第二层的功能。
+   - 主层默认未分配 Mod 键，需先分配才能使用第二层。
    - 必须在主层和第二层的同一键位上都分配 Mod 键。
 
 5. **按键宏（`⚙ Macro keys`）**\
@@ -117,13 +117,13 @@
 ![小红点速度设置示意图](trackpoint-overview.png)
 
 8. **其他设置（`⚙ Other settings`）**\
-   通过 `● Fn / Media trigger:`（Fn／媒体功能触发键）为选定按键附加 Fn 键功能，同时保留其原有功能。勾选 `● Force to disable Thinkpad preferred scrolling:`（强制关闭 ThinkPad 首选滚动）可启用中键单击。也可以分别勾选 `● Disable left button click:`（禁用左键单击）、`● Disable right button click:`（禁用右键单击）或 `● Disable middle button click:`（禁用中键单击）。
+   通过 `● Fn / Media trigger:`（Fn／媒体功能触发键）为选定按键附加 Fn 键功能，同时保留其原有功能。通过 `● Single 'Mod' key behavior:`（单按 Mod 键时的功能）设置单独按下 Mod 键时触发的操作。勾选 `● Force to disable Thinkpad preferred scrolling:`（关闭 ThinkPad 首选滚动）可启用中键单击。也可以分别勾选 `● Disable left button click:`（禁用左键单击）、`● Disable right button click:`（禁用右键单击）或 `● Disable middle button click:`（禁用中键单击）。
 
 9. **加载配置（`Load config`）**\
    点击此按钮，在 `Select key-remapping file`（选择键位映射文件）对话框中打开保存了键位映射的 `.json` 文件。对话框会默认打开数据目录下的 `examples` 文件夹。
 
 10. **保存配置（`Save config`）**\
-    点击此按钮，在 `Set config filepath`（设置配置文件路径）对话框中将当前键位映射保存为 `.json` 文件。
+    点击此按钮，在 `Set config filepath`（选择配置文件的保存位置）对话框中将当前键位映射保存为 `.json` 文件。
 
 11. **安装固件（`Install firmware`）**\
     点击此按钮会生成固件并打开同名对话框。看到 `Make sure that the keyboard is plugged in.`（请确认键盘已连接）后，请检查键盘连接，再点击 `Start`（开始）刷写。\
